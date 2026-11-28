@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartFit UZ — Персональный ИИ-фитнес и питание по всему Узбекистану</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            graphite: '#1E242B',
+            mint: '#10B981',
+            mintDark: '#059669',
+            coral: '#F97316',
+            coralDark: '#EA580C',
+            surface: '#F8FAFC'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .body-seg {
+      fill: #E2E8F0;
+      stroke: #475569;
+      stroke-width: 1.6;
+      cursor: pointer;
+      transition: fill 0.15s ease, stroke 0.15s ease;
+    }
+    .body-seg:hover {
+      fill: #CBD5E1;
+    }
+    .body-seg.selected {
+      fill: #FACC15;
+      stroke: #A16207;
+      stroke-width: 2.2;
+    }
+    .body-seg.selected:hover {
+      fill: #EAB308;
+    }
+  </style>
+</head>
+<body class="bg-white text-graphite antialiased selection:bg-mint/20 selection:text-graphite">
+
+  <!-- Шапка -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-graphite text-white font-bold flex items-center justify-center text-base">S</span>
+        <span class="font-bold text-lg tracking-tight">SmartFit <span class="text-mintDark">UZ</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#ai-quiz" data-i18n="nav_quiz" class="hover:text-graphite transition">ИИ-анкета</a>
+        <a href="#programs" data-i18n="nav_programs" class="hover:text-graphite transition">Тренировки</a>
+        <a href="#nutrition" data-i18n="nav_nutrition" class="hover:text-graphite transition">Питание</a>
+        <a href="#pricing" data-i18n="nav_pricing" class="hover:text-graphite transition">Подписка</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="roleToggleBtn" type="button" onclick="toggleRole()"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-surface hover:bg-slate-100 transition cursor-pointer">
+          <span data-i18n="role_prefix">Режим:</span>
+          <span id="roleLabel" class="text-mintDark font-bold">Гость</span>
+        </button>
+
+        <div class="flex items-center bg-surface border border-slate-200 rounded-lg p-0.5 text-xs font-semibold">
+          <button type="button" data-lang="ru" onclick="setLang('ru')" class="lang-btn px-2.5 py-1 rounded-md bg-graphite text-white cursor-pointer">RU</button>
+          <button type="button" data-lang="uz" onclick="setLang('uz')" class="lang-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-graphite cursor-pointer">UZ</button>
+          <button type="button" data-lang="en" onclick="setLang('en')" class="lang-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-graphite cursor-pointer">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Главный экран -->
+  <section id="top" class="py-12 sm:py-16 bg-gradient-to-b from-surface to-white border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mint/10 text-mintDark text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-mint"></span>
+          <span data-i18n="hero_badge">Весь Узбекистан • Ташкент, Самарканд, Бухара, Фергана и все регионы</span>
+        </div>
+
+        <h1 data-i18n="hero_title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-graphite">
+          Умные тренировки и питание с ИИ — без жёстких диет
+        </h1>
+
+        <p data-i18n="hero_subtitle" class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+          Пройдите короткую ИИ-анкету, получите расчёт КБЖУ под продукты из супермаркета и местных базаров, а также откройте первую тренировку бесплатно (0 сум).
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="#ai-quiz" data-i18n="hero_cta_free"
+            class="px-6 py-3.5 rounded-xl bg-mint hover:bg-mintDark text-white font-semibold text-sm shadow-sm transition">
+            Пройти ИИ-анкету (0 сум)
+          </a>
+          <button type="button" onclick="openPaymentModal()" data-i18n="hero_cta_sub"
+            class="px-6 py-3.5 rounded-xl bg-graphite hover:bg-slate-800 text-white font-semibold text-sm transition cursor-pointer">
+            Подписка — 200 000 сум/мес
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 max-w-lg text-left">
+          <div>
+            <div class="text-xl sm:text-2xl font-extrabold text-graphite">0 сум</div>
+            <div data-i18n="stat_1" class="text-xs text-slate-500">1-я ИИ-тренировка</div>
+          </div>
+          <div>
+            <div class="text-xl sm:text-2xl font-extrabold text-coralDark">200 000</div>
+            <div data-i18n="stat_2" class="text-xs text-slate-500">сум / мес безлимит</div>
+          </div>
+          <div>
+            <div class="text-xl sm:text-2xl font-extrabold text-mintDark">RU/UZ/EN</div>
+            <div data-i18n="stat_3" class="text-xs text-slate-500">3 языка интерфейса</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <span data-i18n="preview_tag" class="text-xs font-bold uppercase tracking-wider text-mintDark">Быстрый старт</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-coral/10 text-coralDark">SmartFit UZ</span>
+          </div>
+          <h2 data-i18n="preview_title" class="text-xl font-bold text-graphite">Что входит в платформу</h2>
+          <ul class="space-y-3 text-sm text-slate-600">
+            <li class="flex items-start gap-2.5">
+              <span class="text-mintDark font-bold">✓</span>
+              <span data-i18n="preview_item_1">Персональный расчёт калорий, белков, жиров и углеводов</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-mintDark font-bold">✓</span>
+              <span data-i18n="preview_item_2">Тренировки дома и в парках любого города Узбекистана</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-mintDark font-bold">✓</span>
+              <span data-i18n="preview_item_3">Разбор КБЖУ для плова, самсы, шашлыка и шурпы</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-mintDark font-bold">✓</span>
+              <span data-i18n="preview_item_4">Оплата по QR через Payme, Click, Uzum или Soliq</span>
+            </li>
+          </ul>
+          <button type="button" onclick="openWorkoutPlayer('ai-starter')" data-i18n="preview_btn"
+            class="w-full py-3 rounded-xl bg-surface hover:bg-slate-100 border border-slate-200 font-semibold text-sm text-graphite transition cursor-pointer">
+            Открыть демо-плеер тренировки
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ИИ-анкета и расчёт КБЖУ -->
+  <section id="ai-quiz" class="py-14 border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl mb-8">
+        <span data-i18n="quiz_label" class="text-xs font-bold uppercase tracking-wider text-mintDark">ИИ-наставник</span>
+        <h2 data-i18n="quiz_title" class="text-2xl sm:text-3xl font-extrabold mt-1">Анкета и расчёт нормы КБЖУ</h2>
+        <p data-i18n="quiz_desc" class="text-slate-600 text-sm sm:text-base mt-1.5">
+          Укажите параметры, нажмите на проблемные зоны схемы тела (повторное нажатие снимает выделение) и отправьте запрос в ИИ.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <form id="aiQuizForm" onsubmit="submitAIQuiz(event)" class="lg:col-span-7 rounded-2xl border border-slate-200 bg-surface p-6 space-y-5">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="goalInput" data-i18n="q_goal" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Цель</label>
+              <select id="goalInput" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-mintDark">
+                <option value="lose">Снижение веса и тонус</option>
+                <option value="maintain">Поддержание формы и энергия</option>
+                <option value="gain">Набор мышечной массы</option>
+              </select>
+            </div>
+            <div>
+              <label for="placeInput" data-i18n="q_place" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Где тренируетесь</label>
+              <select id="placeInput" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-mintDark">
+                <option value="home">Дома (без инвентаря)</option>
+                <option value="park">В парке / на улице (по всему РУз)</option>
+                <option value="mixed">Дома + прогулки</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label for="ageInput" data-i18n="q_age" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Возраст</label>
+              <input id="ageInput" type="number" min="14" max="85" value="29" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-mintDark" />
+            </div>
+            <div>
+              <label for="heightInput" data-i18n="q_height" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Рост (см)</label>
+              <input id="heightInput" type="number" min="130" max="220" value="172" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-mintDark" />
+            </div>
+            <div>
+              <label for="weightInput" data-i18n="q_weight" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Вес (кг)</label>
+              <input id="weightInput" type="number" min="38" max="220" value="76" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-mintDark" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="dishInput" data-i18n="q_dish" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Блюдо для разбора</label>
+              <select id="dishInput" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-mintDark">
+                <option value="plov">Плов</option>
+                <option value="samsa">Самса</option>
+                <option value="shashlik">Шашлык</option>
+                <option value="shurpa">Шурпа</option>
+              </select>
+            </div>
+            <div>
+              <label for="workerUrlInput" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">URL Cloudflare Worker</label>
+              <input id="workerUrlInput" type="url" placeholder="https://smartfit-ai-proxy.xxx.workers.dev"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-mono focus:outline-none focus:border-mintDark" />
+            </div>
+          </div>
+
+          <!-- Схематичный рисунок человека с кликабельными сегментами -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span data-i18n="q_body_title" class="text-xs font-bold uppercase text-slate-600">
+                Проблемные зоны (нажмите на сегмент тела)
+              </span>
+              <button type="button" onclick="clearProblemAreas()" data-i18n="q_body_clear"
+                class="text-xs font-semibold text-slate-500 hover:text-graphite underline cursor-pointer">
+                Сбросить выбор
+              </button>
+            </div>
+
+            <div class="grid sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-5 flex justify-center">
+                <svg id="bodyDiagram" viewBox="0 0 180 310" class="w-44 h-72 select-none" role="group" aria-label="Схема проблемных зон тела">
+                  <!-- Голова / шея -->
+                  <circle id="seg-neck" data-area="neck" onclick="toggleBodySegment('neck')" class="body-seg" cx="90" cy="34" r="18" />
+                  <!-- Плечи -->
+                  <rect id="seg-shoulders-l" data-area="shoulders" onclick="toggleBodySegment('shoulders')" class="body-seg" x="48" y="56" width="24" height="18" rx="7" />
+                  <rect id="seg-shoulders-r" data-area="shoulders" onclick="toggleBodySegment('shoulders')" class="body-seg" x="108" y="56" width="24" height="18" rx="7" />
+                  <!-- Верх спины / грудь -->
+                  <rect id="seg-upper_back" data-area="upper_back" onclick="toggleBodySegment('upper_back')" class="body-seg" x="72" y="56" width="36" height="44" rx="8" />
+                  <!-- Руки -->
+                  <rect id="seg-arms-l" data-area="arms" onclick="toggleBodySegment('arms')" class="body-seg" x="44" y="78" width="18" height="68" rx="8" />
+                  <rect id="seg-arms-r" data-area="arms" onclick="toggleBodySegment('arms')" class="body-seg" x="118" y="78" width="18" height="68" rx="8" />
+                  <!-- Поясница / корпус -->
+                  <rect id="seg-lower_back" data-area="lower_back" onclick="toggleBodySegment('lower_back')" class="body-seg" x="70" y="104" width="40" height="46" rx="8" />
+                  <!-- Таз / бёдра -->
+                  <rect id="seg-hips" data-area="hips" onclick="toggleBodySegment('hips')" class="body-seg" x="66" y="154" width="48" height="32" rx="10" />
+                  <!-- Ноги / бёдра -->
+                  <rect id="seg-thighs-l" data-area="thighs" onclick="toggleBodySegment('thighs')" class="body-seg" x="66" y="190" width="21" height="42" rx="8" />
+                  <rect id="seg-thighs-r" data-area="thighs" onclick="toggleBodySegment('thighs')" class="body-seg" x="93" y="190" width="21" height="42" rx="8" />
+                  <!-- Колени -->
+                  <rect id="seg-knees-l" data-area="knees" onclick="toggleBodySegment('knees')" class="body-seg" x="67" y="235" width="19" height="18" rx="6" />
+                  <rect id="seg-knees-r" data-area="knees" onclick="toggleBodySegment('knees')" class="body-seg" x="94" y="235" width="19" height="18" rx="6" />
+                  <!-- Голени / стопы -->
+                  <rect id="seg-ankles-l" data-area="ankles" onclick="toggleBodySegment('ankles')" class="body-seg" x="67" y="256" width="19" height="44" rx="7" />
+                  <rect id="seg-ankles-r" data-area="ankles" onclick="toggleBodySegment('ankles')" class="body-seg" x="94" y="256" width="19" height="44" rx="7" />
+                </svg>
+              </div>
+
+              <div class="sm:col-span-7 space-y-2.5">
+                <div class="text-xs text-slate-500" data-i18n="q_body_hint">
+                  Кликните по любой зоне на фигуре — она выделится жёлтым цветом и попадёт в запрос для ИИ. Кликните ещё раз, чтобы вернуть обычный цвет.
+                </div>
+                <div class="text-xs font-bold text-graphite">
+                  <span data-i18n="q_selected_label">Выбрано для ИИ:</span>
+                  <span id="selectedAreasText" class="text-amber-700 font-semibold">не выбрано</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  <button type="button" onclick="toggleBodySegment('neck')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-surface cursor-pointer">Шея</button>
+                  <button type="button" onclick="toggleBodySegment('shoulders')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-surface cursor-pointer">Плечи</button>
+                  <button type="button" onclick="toggleBodySegment('upper_back')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-surface cursor-pointer">Верх спины</button>
+                  <button type="button" onclick="toggleBodySegment('lower_back')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-surface cursor-pointer">Поясница</button>
+                  <button type="button" onclick="toggleBodySegment('hips')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-surface cursor-pointer">Таз / бёдра</button>
+                  <button type="button" onclick="toggleBodySegment('knees')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-surface cursor-pointer">Колени</button>
+                  <button type="button" onclick="toggleBodySegment('ankles')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-surface cursor-pointer">Голени / стопы</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="quizSubmitBtn" type="submit" data-i18n="q_submit"
+            class="w-full py-3.5 rounded-xl bg-graphite hover:bg-slate-800 text-white font-semibold text-sm transition cursor-pointer">
+            Отправить запрос в ИИ и открыть 1-ю тренировку
+          </button>
+        </form>
+
+        <div id="aiResultCard" class="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <span data-i18n="res_badge" class="text-xs font-bold uppercase tracking-wider text-coralDark">Ответ ИИ и расчёт</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-mint/15 text-mintDark">0 сум • Старт</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-surface p-3.5 border border-slate-100">
+              <div data-i18n="res_kcal" class="text-xs text-slate-500">Калории в день</div>
+              <div id="resKcal" class="text-2xl font-extrabold text-graphite mt-0.5">1 920 ккал</div>
+            </div>
+            <div class="rounded-xl bg-surface p-3.5 border border-slate-100">
+              <div data-i18n="res_macros" class="text-xs text-slate-500">Б / Ж / У (г)</div>
+              <div id="resMacros" class="text-base font-bold text-mintDark mt-1">130 / 58 / 215</div>
+            </div>
+          </div>
+
+          <div id="aiStatusBanner" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold border"></div>
+
+          <div class="rounded-xl bg-surface border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
+            <div>
+              <strong data-i18n="res_food_title" class="text-graphite">Совет по питанию и супермаркету:</strong>
+              <span id="resFoodText">Выберите параметры и нажмите кнопку отправки в ИИ.</span>
+            </div>
+            <div id="aiExerciseSummary" class="text-xs text-slate-600 pt-1 border-t border-slate-200/80"></div>
+          </div>
+
+          <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+            <button type="button" onclick="openWorkoutPlayer('ai-starter')" data-i18n="res_open_btn"
+              class="flex-1 py-3 px-4 rounded-xl bg-mint hover:bg-mintDark text-white font-semibold text-sm transition cursor-pointer">
+              Запустить 1-ю тренировку
+            </button>
+            <button type="button" onclick="openPaymentModal()" data-i18n="res_sub_btn"
+              class="py-3 px-4 rounded-xl border border-slate-300 hover:bg-surface font-semibold text-xs sm:text-sm text-graphite transition cursor-pointer">
+              200 000 сум/мес
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Каталог тренировок -->
+  <section id="programs" class="py-14 border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span data-i18n="prog_label" class="text-xs font-bold uppercase tracking-wider text-mintDark">Программа тренировок</span>
+          <h2 data-i18n="prog_title" class="text-2xl sm:text-3xl font-extrabold mt-1">Видео-сессии с таймером этапов</h2>
+        </div>
+        <p data-i18n="prog_hint" class="text-xs sm:text-sm text-slate-500">
+          1-я тренировка бесплатна. В режиме «Гость» платные модули открывают 15-сек демо.
+        </p>
+      </div>
+
+      <div id="programsGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- Питание по Узбекистану -->
+  <section id="nutrition" class="py-14 border-b border-slate-100 bg-surface/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl mb-8">
+        <span data-i18n="nut_label" class="text-xs font-bold uppercase tracking-wider text-coralDark">Локальный гид</span>
+        <h2 data-i18n="nut_title" class="text-2xl sm:text-3xl font-extrabold mt-1">Знакомые блюда без срывов</h2>
+        <p data-i18n="nut_desc" class="text-slate-600 text-sm sm:text-base mt-1.5">
+          Не нужно отказываться от семейных обедов — достаточно знать размер порции и баланс гарнира с овощами и белком, а продукты покупать в супермаркете или на базаре.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5">
+          <div class="text-xs font-bold text-coralDark uppercase">150 г (малая порция)</div>
+          <h3 class="font-bold text-base mt-1">Плов (ташкентский / самаркандский)</h3>
+          <p class="text-xs text-slate-500 mt-1">~330 ккал • 11г Б / 16г Ж / 35г У. Добавьте салат ачичук.</p>
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 p-5">
+          <div class="text-xs font-bold text-coralDark uppercase">1 шт (~130 г)</div>
+          <h3 class="font-bold text-base mt-1">Тандыр-самса с мясом</h3>
+          <p class="text-xs text-slate-500 mt-1">~360 ккал • 12г Б / 19г Ж / 35г У. Лучше на обед, а не поздно вечером.</p>
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 p-5">
+          <div class="text-xs font-bold text-mintDark uppercase">150 г (2 шампура)</div>
+          <h3 class="font-bold text-base mt-1">Шашлык из курицы / телятины</h3>
+          <p class="text-xs text-slate-500 mt-1">~290 ккал • 32г Б / 15г Ж / 4г У. Отличный источник белка.</p>
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 p-5">
+          <div class="text-xs font-bold text-mintDark uppercase">350 мл</div>
+          <h3 class="font-bold text-base mt-1">Шурпа или мастава</h3>
+          <p class="text-xs text-slate-500 mt-1">~240 ккал • 16г Б / 11г Ж / 18г У. Сытно и комфортно для желудка.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Тариф и QR-оплата -->
+  <section id="pricing" class="py-14">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <span data-i18n="price_badge" class="text-xs font-bold uppercase tracking-wider text-mintDark">Полный доступ по всему Узбекистану</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-graphite">200 000 сум <span class="text-base font-medium text-slate-500">/ месяц</span></h2>
+          <p data-i18n="price_desc" class="text-sm text-slate-600 max-w-xl">
+            Все видео-тренировки, ИИ-корректировка плана и рационов под супермаркет и базар. Оплата через Payme, Click, Uzum или Soliq QR с отправкой чека в Telegram.
+          </p>
+        </div>
+        <button type="button" onclick="openPaymentModal()" data-i18n="price_btn"
+          class="shrink-0 px-6 py-4 rounded-xl bg-coral hover:bg-coralDark text-white font-bold text-sm shadow-sm transition cursor-pointer">
+          Оплатить по QR-коду
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Футер -->
+  <footer class="border-t border-slate-200 py-8 bg-surface text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="font-semibold text-graphite">SmartFit UZ — <span data-i18n="footer_cities">Ташкент • Самарканд • Бухара • Фергана • Все регионы РУз</span></div>
+      <div>Telegram: <a href="https://t.me/smartfit_uz" target="_blank" rel="noopener" class="text-mintDark font-semibold hover:underline">@smartfit_uz</a></div>
+    </div>
+  </footer>
+
+  <!-- Модальное окно видео-тренажёра -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-xl border border-slate-200">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span id="playerBadge" class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-mint/15 text-mintDark">0 СУМ • БЕСПЛАТНО</span>
+          <h3 id="playerTitle" class="font-bold text-base sm:text-lg text-graphite mt-0.5">Тренировка</h3>
+        </div>
+        <button type="button" onclick="closePlayerModal()" aria-label="Закрыть"
+          class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="playerStageBox" class="rounded-2xl bg-graphite text-white p-6 min-h-[210px] flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-300">
+            <span id="stageName" class="px-2.5 py-1 rounded-full bg-mint/20 text-emerald-300 font-semibold">1. Разминка</span>
+            <span id="stageTimer" class="font-mono text-base font-bold text-white">00:00</span>
+          </div>
+
+          <div class="my-4">
+            <div id="exerciseName" class="text-xl sm:text-2xl font-extrabold">Суставная разминка и дыхание</div>
+            <p id="exerciseTip" class="text-xs sm:text-sm text-slate-300 mt-1">Плавные движения шеей, плечами и тазом без рывков.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+            <div class="flex items-center gap-2">
+              <button type="button" id="playPauseBtn" onclick="toggleTimer()"
+                class="px-4 py-2 rounded-lg bg-mint hover:bg-mintDark text-white text-xs font-bold transition cursor-pointer">
+                Пауза / Старт
+              </button>
+              <button type="button" onclick="nextStage()"
+                class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer">
+                Следующий этап →
+              </button>
+            </div>
+            <span id="demoCounter" class="text-xs font-semibold text-amber-300"></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectStage(0)" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-surface text-xs font-semibold text-graphite cursor-pointer">1. Разминка</button>
+          <button type="button" onclick="selectStage(1)" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-surface text-xs font-semibold text-graphite cursor-pointer">2. Основной блок</button>
+          <button type="button" onclick="selectStage(2)" class="py-2 px-3 rounded-xl border border-slate-200 hover:bg-surface text-xs font-semibold text-graphite cursor-pointer">3. Заминка</button>
+        </div>
+
+        <div id="demoPaywallBox" class="hidden rounded-xl bg-coral/10 border border-coral/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-graphite">
+            <strong>Демо-просмотр завершён.</strong> Откройте полный доступ ко всем тренировкам за <strong>200 000 сум/мес</strong>.
+          </div>
+          <button type="button" onclick="closePlayerModal(); openPaymentModal();"
+            class="px-4 py-2.5 rounded-xl bg-coral hover:bg-coralDark text-white text-xs font-bold shrink-0 cursor-pointer">
+            Оформить по QR
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно QR-оплаты -->
+  <div id="paymentModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-xl border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-coralDark">SmartFit UZ • Подписка</span>
+          <h3 class="font-bold text-lg text-graphite">Оплата по QR — 200 000 сум</h3>
+        </div>
+        <button type="button" onclick="closePaymentModal()" aria-label="Закрыть"
+          class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-4 gap-1.5 bg-surface p-1 rounded-xl border border-slate-200 text-xs font-bold">
+          <button type="button" data-provider="Payme" onclick="selectProvider('Payme')" class="prov-btn py-2 rounded-lg bg-graphite text-white cursor-pointer">Payme</button>
+          <button type="button" data-provider="Click" onclick="selectProvider('Click')" class="prov-btn py-2 rounded-lg text-slate-600 hover:text-graphite cursor-pointer">Click</button>
+          <button type="button" data-provider="Uzum" onclick="selectProvider('Uzum')" class="prov-btn py-2 rounded-lg text-slate-600 hover:text-graphite cursor-pointer">Uzum</button>
+          <button type="button" data-provider="Soliq QR" onclick="selectProvider('Soliq QR')" class="prov-btn py-2 rounded-lg text-slate-600 hover:text-graphite cursor-pointer">Soliq QR</button>
+        </div>
+
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-surface p-4 flex flex-col items-center text-center">
+          <svg width="136" height="136" viewBox="0 0 136 136" class="rounded-lg bg-white p-2 border border-slate-200" aria-label="QR-код оплаты">
+            <rect x="10" y="10" width="36" height="36" rx="4" fill="none" stroke="#1E242B" stroke-width="6"/>
+            <rect x="20" y="20" width="16" height="16" fill="#1E242B"/>
+            <rect x="90" y="10" width="36" height="36" rx="4" fill="none" stroke="#1E242B" stroke-width="6"/>
+            <rect x="100" y="20" width="16" height="16" fill="#1E242B"/>
+            <rect x="10" y="90" width="36" height="36" rx="4" fill="none" stroke="#1E242B" stroke-width="6"/>
+            <rect x="20" y="100" width="16" height="16" fill="#1E242B"/>
+            <rect x="58" y="16" width="8" height="8" fill="#10B981"/>
+            <rect x="72" y="16" width="8" height="8" fill="#1E242B"/>
+            <rect x="58" y="30" width="8" height="8" fill="#1E242B"/>
+            <rect x="58" y="58" width="20" height="20" rx="3" fill="#F97316"/>
+            <rect x="88" y="58" width="10" height="10" fill="#1E242B"/>
+            <rect x="108" y="68" width="14" height="14" fill="#1E242B"/>
+            <rect x="58" y="92" width="12" height="12" fill="#1E242B"/>
+            <rect x="80" y="104" width="10" height="10" fill="#10B981"/>
+            <rect x="100" y="96" width="24" height="24" rx="3" fill="#1E242B"/>
+          </svg>
+          <p id="qrProviderNote" class="text-xs text-slate-600 mt-2.5">
+            Сканируйте QR в <strong class="text-graphite">Payme</strong> • Сумма: <strong class="text-graphite">200 000 сум</strong>
+          </p>
+          <div class="text-[11px] text-slate-500 mt-1">
+            ID заказа: <span id="orderCode" class="font-mono font-bold text-graphite">SF-2026-841</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="buyerContact" class="block text-xs font-bold uppercase text-slate-500 mb-1">
+            Ваш телефон (+998...) или @ник в Telegram
+          </label>
+          <input id="buyerContact" type="text" placeholder="+998 90 123 45 67 или @username"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-mintDark" />
+        </div>
+
+        <button type="button" onclick="sendReceiptToTelegram()"
+          class="w-full py-3.5 rounded-xl bg-mint hover:bg-mintDark text-white font-bold text-sm transition cursor-pointer">
+          Отправить чек в Telegram (@smartfit_uz)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AREA_LABELS = {
+      neck: { ru: 'Шея', uz: 'Boʻyin', en: 'Neck' },
+      shoulders: { ru: 'Плечи', uz: 'Yelkalar', en: 'Shoulders' },
+      upper_back: { ru: 'Верх спины', uz: 'Orqaning yuqori qismi', en: 'Upper back' },
+      lower_back: { ru: 'Поясница', uz: 'Bel', en: 'Lower back' },
+      hips: { ru: 'Таз / бёдра', uz: 'Chanoq / son', en: 'Hips' },
+      thighs: { ru: 'Бёдра', uz: 'Sonlar', en: 'Thighs' },
+      knees: { ru: 'Колени', uz: 'Tizzalar', en: 'Knees' },
+      ankles: { ru: 'Голени / стопы', uz: 'Boldir / oyoq panjasi', en: 'Ankles / feet' }
+    };
+
+    const VIDEO_CONFIG = {
+      'ai-starter': {
+        free: true,
+        title: {
+          ru: 'Старт с ИИ: Энергия и тонус дома',
+          uz: 'AI bilan boshlash: Uyda energiya va tonus',
+          en: 'AI Start: Home Energy & Tone'
+        },
+        stages: [
+          { name: '1. Разминка', ex: 'Суставная разминка и дыхание', tip: 'Плавный темп без рывков.' },
+          { name: '2. Основной блок', ex: 'Базовые упражнения под ваш план', tip: 'Контролируйте технику и дыхание.' },
+          { name: '3. Заминка', ex: 'Растяжка и восстановление', tip: 'Спокойный выдох и расслабление.' }
+        ]
+      },
+      'home-burn': {
+        free: true,
+        title: {
+          ru: 'Жиросжигание без инвентаря',
+          uz: 'Jihozarsiz yogʻ yoqish',
+          en: 'No-Equipment Fat Burn'
+        },
+        stages: [
+          { name: '1. Разминка', ex: 'Динамическая мобилизация суставов', tip: 'Разогрейте мышцы перед темпом.' },
+          { name: '2. Основной блок', ex: 'Интервальные подходы без оборудования', tip: 'Держите комфортный пульс.' },
+          { name: '3. Заминка', ex: 'Глубокое дыхание и вытяжение', tip: 'Снимите напряжение с корпуса.' }
+        ]
+      },
+      'park-walk': {
+        free: false,
+        title: {
+          ru: 'Парки Узбекистана: Кардио и шаг',
+          uz: 'Oʻzbekiston bogʻlari: Kardio va yurish',
+          en: 'Uzbekistan Parks: Cardio & Pace'
+        },
+        stages: [
+          { name: '1. Разминка', ex: 'Спокойная ходьба + разминка корпуса', tip: 'Подходит для любого парка в городе.' },
+          { name: '2. Основной блок', ex: 'Чередование темпового шага и упражнений', tip: 'Пейте воду по глоткам.' },
+          { name: '3. Заминка', ex: 'Медленный шаг и растяжка', tip: 'Восстановите дыхание.' }
+        ]
+      },
+      'gentle-core': {
+        free: false,
+        title: {
+          ru: 'Спина, осанка и глубокий кор',
+          uz: 'Umurtqa, qomat va kor mushaklari',
+          en: 'Back, Posture & Core Control'
+        },
+        stages: [
+          { name: '1. Разминка', ex: 'Мягкая мобилизация позвоночника и грудного отдела', tip: 'Двигайтесь плавно и подконтрольно.' },
+          { name: '2. Основной блок', ex: 'Стабилизация кора и контроль осанки', tip: 'Без резких движений.' },
+          { name: '3. Заминка', ex: 'Расслабление и дыхательная практика', tip: 'Задержитесь на несколько спокойных вдохов.' }
+        ]
+      }
+    };
+
+    const I18N = {
+      ru: {
+        nav_quiz: 'ИИ-анкета',
+        nav_programs: 'Тренировки',
+        nav_nutrition: 'Питание',
+        nav_pricing: 'Подписка',
+        role_prefix: 'Режим:',
+        hero_badge: 'Весь Узбекистан • Ташкент, Самарканд, Бухара, Фергана и все регионы',
+        hero_title: 'Умные тренировки и питание с ИИ — без жёстких диет',
+        hero_subtitle: 'Пройдите короткую ИИ-анкету, получите расчёт КБЖУ под продукты из супермаркета и местных базаров, а также откройте первую тренировку бесплатно (0 сум).',
+        hero_cta_free: 'Пройти ИИ-анкету (0 сум)',
+        hero_cta_sub: 'Подписка — 200 000 сум/мес',
+        stat_1: '1-я ИИ-тренировка',
+        stat_2: 'сум / мес безлимит',
+        stat_3: '3 языка интерфейса',
+        preview_tag: 'Быстрый старт',
+        preview_title: 'Что входит в платформу',
+        preview_item_1: 'Персональный расчёт калорий, белков, жиров и углеводов',
+        preview_item_2: 'Тренировки дома и в парках любого города Узбекистана',
+        preview_item_3: 'Разбор КБЖУ для плова, самсы, шашлыка и шурпы',
+        preview_item_4: 'Оплата по QR через Payme, Click, Uzum или Soliq',
+        preview_btn: 'Открыть демо-плеер тренировки',
+        quiz_label: 'ИИ-наставник',
+        quiz_title: 'Анкета и расчёт нормы КБЖУ',
+        quiz_desc: 'Укажите параметры, нажмите на проблемные зоны схемы тела (повторное нажатие снимает выделение) и отправьте запрос в ИИ.',
+        q_goal: 'Цель',
+        q_place: 'Где тренируетесь',
+        q_age: 'Возраст',
+        q_height: 'Рост (см)',
+        q_weight: 'Вес (кг)',
+        q_dish: 'Блюдо для разбора',
+        q_body_title: 'Проблемные зоны (нажмите на сегмент тела)',
+        q_body_clear: 'Сбросить выбор',
+        q_body_hint: 'Кликните по любой зоне на фигуре — она выделится жёлтым цветом и попадёт в запрос для ИИ. Кликните ещё раз, чтобы вернуть обычный цвет.',
+        q_selected_label: 'Выбрано для ИИ:',
+        q_submit: 'Отправить запрос в ИИ и открыть 1-ю тренировку',
+        res_badge: 'Ответ ИИ и расчёт',
+        res_kcal: 'Калории в день',
+        res_macros: 'Б / Ж / У (г)',
+        res_food_title: 'Совет по питанию и супермаркету:',
+        res_open_btn: 'Запустить 1-ю тренировку',
+        res_sub_btn: '200 000 сум/мес',
+        prog_label: 'Программа тренировок',
+        prog_title: 'Видео-сессии с таймером этапов',
+        prog_hint: '1-я тренировка бесплатна. В режиме «Гость» платные модули открывают 15-сек демо.',
+        nut_label: 'Локальный гид',
+        nut_title: 'Знакомые блюда без срывов',
+        nut_desc: 'Не нужно отказываться от семейных обедов — достаточно знать размер порции и баланс гарнира с овощами и белком, а продукты покупать в супермаркете или на базаре.',
+        price_badge: 'Полный доступ по всему Узбекистану',
+        price_desc: 'Все видео-тренировки, ИИ-корректировка плана и рационов под супермаркет и базар. Оплата через Payme, Click, Uzum или Soliq QR с отправкой чека в Telegram.',
+        price_btn: 'Оплатить по QR-коду',
+        footer_cities: 'Ташкент • Самарканд • Бухара • Фергана • Все регионы РУз',
+        limit_exhausted: 'Лимит исчерпан'
+      },
+      uz: {
+        nav_quiz: 'AI soʻrovnoma',
+        nav_programs: 'Mashgʻulotlar',
+        nav_nutrition: 'Ovqatlanish',
+        nav_pricing: 'Obuna',
+        role_prefix: 'Rejim:',
+        hero_badge: 'Butun Oʻzbekiston • Toshkent, Samarqand, Buxoro, Fargʻona va barcha viloyatlar',
+        hero_title: 'Qattiq parhezlarsiz aqlli AI mashgʻulotlar va ovqatlanish',
+        hero_subtitle: 'Qisqa AI soʻrovnomadan oʻting, supermarket va mahalliy bozor mahsulotlari asosida KBJU hisobini oling hamda ilk mashgʻulotni bepul (0 soʻm) oching.',
+        hero_cta_free: 'AI soʻrovnomani oʻtish (0 soʻm)',
+        hero_cta_sub: 'Obuna — 200 000 soʻm/oy',
+        stat_1: '1-AI mashgʻulot',
+        stat_2: 'soʻm / oy cheksiz',
+        stat_3: '3 ta interfeys tili',
+        preview_tag: 'Tezkor boshlash',
+        preview_title: 'Platformada nimalar bor',
+        preview_item_1: 'Kaloriya, oqsil, yogʻ va uglevodlarning shaxsiy hisobi',
+        preview_item_2: 'Oʻzbekistonning istalgan shahrida uyda va bogʻlarda mashqlar',
+        preview_item_3: 'Palov, somsa, shashlik va shoʻrva uchun KBJU tahlili',
+        preview_item_4: 'Payme, Click, Uzum yoki Soliq QR orqali toʻlov',
+        preview_btn: 'Mashgʻulot pleyerini ochish',
+        quiz_label: 'AI murabbiy',
+        quiz_title: 'Soʻrovnoma va KBJU meʼyori hisobi',
+        quiz_desc: 'Koʻrsatkichlarni kiriting, tana sxemasidagi muammoli zonalarni bosing (yana bossangiz rang qaytadi) va soʻrovni AI ga yuboring.',
+        q_goal: 'Maqsad',
+        q_place: 'Qayerda mashq qilasiz',
+        q_age: 'Yosh',
+        q_height: 'Boʻy (sm)',
+        q_weight: 'Vazn (kg)',
+        q_dish: 'Tahlil uchun taom',
+        q_body_title: 'Muammoli zonalar (tana segmentini bosing)',
+        q_body_clear: 'Tanlovni tozalash',
+        q_body_hint: 'Sxemadagi zonani bosing — u sariq rangga kiradi va AI soʻroviga qoʻshiladi. Yana bossangiz odatiy rangga qaytadi.',
+        q_selected_label: 'AI uchun tanlandi:',
+        q_submit: 'Soʻrovni AI ga yuborish va 1-mashgʻulotni ochish',
+        res_badge: 'AI javobi va hisob',
+        res_kcal: 'Kunlik kaloriya',
+        res_macros: 'O / Y / U (g)',
+        res_food_title: 'Ovqatlanish va supermarket boʻyicha maslahat:',
+        res_open_btn: '1-mashgʻulotni boshlash',
+        res_sub_btn: '200 000 soʻm/oy',
+        prog_label: 'Mashgʻulotlar dasturi',
+        prog_title: 'Bosqich taymerli mashq sessiyalari',
+        prog_hint: '1-mashgʻulot bepul. «Mehmon» rejimida pulli dasturlar 15 soniyalik demo ochadi.',
+        nut_label: 'Mahalliy qoʻllanma',
+        nut_title: 'Cheklovlarsiz tanish taomlar',
+        nut_desc: 'Oilaviy tushliklardan voz kechish shart emas — porsiya hajmini bilish va mahsulotlarni supermarket yoki bozordan olish kifoya.',
+        price_badge: 'Butun Oʻzbekiston boʻylab toʻliq kirish',
+        price_desc: 'Barcha video-mashgʻulotlar, reja va ratsionni supermarket hamda bozorga moslashtirish. Payme, Click, Uzum yoki Soliq QR orqali toʻlab, chekni Telegramga yuboring.',
+        price_btn: 'QR orqali toʻlash',
+        footer_cities: 'Toshkent • Samarqand • Buxoro • Fargʻona • Oʻzbekistonning barcha hududlari',
+        limit_exhausted: 'Лимит исчерпан'
+      },
+      en: {
+        nav_quiz: 'AI Quiz',
+        nav_programs: 'Workouts',
+        nav_nutrition: 'Nutrition',
+        nav_pricing: 'Subscription',
+        role_prefix: 'Mode:',
+        hero_badge: 'All of Uzbekistan • Tashkent, Samarkand, Bukhara, Fergana & all regions',
+        hero_title: 'Smart AI Workouts & Nutrition — Without Harsh Diets',
+        hero_subtitle: 'Take a quick AI quiz, get daily macros tailored to supermarket and bazaar groceries, and unlock your first workout free (0 UZS).',
+        hero_cta_free: 'Start AI Quiz (0 UZS)',
+        hero_cta_sub: 'Subscription — 200,000 UZS/mo',
+        stat_1: '1st AI workout',
+        stat_2: 'UZS / mo unlimited',
+        stat_3: '3 interface languages',
+        preview_tag: 'Quick start',
+        preview_title: 'Included in the platform',
+        preview_item_1: 'Personalized calorie, protein, fat, and carb targets',
+        preview_item_2: 'Home & park workouts across cities in Uzbekistan',
+        preview_item_3: 'Macro breakdown for plov, samsa, shashlik & shurpa',
+        preview_item_4: 'QR payment via Payme, Click, Uzum, or Soliq',
+        preview_btn: 'Open workout player demo',
+        quiz_label: 'AI Coach',
+        quiz_title: 'Quiz & Daily Macro Calculator',
+        quiz_desc: 'Fill in your stats, tap problem zones on the body diagram (tap again to reset), and send the request to AI.',
+        q_goal: 'Goal',
+        q_place: 'Workout location',
+        q_age: 'Age',
+        q_height: 'Height (cm)',
+        q_weight: 'Weight (kg)',
+        q_dish: 'Dish to analyze',
+        q_body_title: 'Problem areas (click a body segment)',
+        q_body_clear: 'Clear selection',
+        q_body_hint: 'Click any segment on the figure to highlight it yellow and include it in the AI request. Click again to restore default color.',
+        q_selected_label: 'Selected for AI:',
+        q_submit: 'Send to AI & Open 1st Workout',
+        res_badge: 'AI Response & Calc',
+        res_kcal: 'Daily calories',
+        res_macros: 'P / F / C (g)',
+        res_food_title: 'Nutrition & supermarket tip:',
+        res_open_btn: 'Start 1st Workout',
+        res_sub_btn: '200,000 UZS/mo',
+        prog_label: 'Workout Catalog',
+        prog_title: 'Guided Sessions with Stage Timer',
+        prog_hint: '1st workout is free. In Guest mode, paid modules play a 15-sec preview.',
+        nut_label: 'Local Guide',
+        nut_title: 'Familiar Dishes Without Guilt',
+        nut_desc: 'No need to skip family meals — portion balance and buying groceries at a supermarket or bazaar keep things practical.',
+        price_badge: 'Full Access Across Uzbekistan',
+        price_desc: 'All guided sessions, AI plan adjustments, and meal tips for supermarket and bazaar shopping. Pay by QR via Payme, Click, Uzum, or Soliq and send receipt in Telegram.',
+        price_btn: 'Pay via QR Code',
+        footer_cities: 'Tashkent • Samarkand • Bukhara • Fergana • All regions of Uzbekistan',
+        limit_exhausted: 'Лимит исчерпан'
+      }
+    };
+
+    let currentLang = 'ru';
+    let isSubscriber = false;
+    let selectedProvider = 'Payme';
+    let selectedProblemAreas = [];
+
+    // Состояние плеера
+    let activeWorkoutKey = 'ai-starter';
+    let activeStageIdx = 0;
+    let stageSeconds = 0;
+    let demoSecondsLeft = 15;
+    let isDemoMode = false;
+    let isPaused = false;
+    let playerInterval = null;
+
+    function toggleBodySegment(area) {
+      const idx = selectedProblemAreas.indexOf(area);
+      if (idx >= 0) {
+        selectedProblemAreas.splice(idx, 1);
+      } else {
+        selectedProblemAreas.push(area);
+      }
+      syncBodyDiagramUI();
+    }
+
+    function clearProblemAreas() {
+      selectedProblemAreas = [];
+      syncBodyDiagramUI();
+    }
+
+    function syncBodyDiagramUI() {
+      document.querySelectorAll('#bodyDiagram .body-seg').forEach((el) => {
+        const area = el.getAttribute('data-area');
+        if (selectedProblemAreas.includes(area)) {
+          el.classList.add('selected');
+        } else {
+          el.classList.remove('selected');
+        }
+      });
+
+      const labelEl = document.getElementById('selectedAreasText');
+      if (!labelEl) return;
+      if (selectedProblemAreas.length === 0) {
+        labelEl.textContent = currentLang === 'uz' ? 'tanlanmagan' : currentLang === 'en' ? 'none' : 'не выбрано';
+        return;
+      }
+      labelEl.textContent = selectedProblemAreas
+        .map((a) => (AREA_LABELS[a] && AREA_LABELS[a][currentLang]) || a)
+        .join(', ');
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const active = btn.dataset.lang === lang;
+        btn.className = active
+          ? 'lang-btn px-2.5 py-1 rounded-md bg-graphite text-white cursor-pointer'
+          : 'lang-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-graphite cursor-pointer';
+      });
+
+      const dict = I18N[lang] || I18N.ru;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      updateRoleLabel();
+      syncBodyDiagramUI();
+      renderPrograms();
+    }
+
+    function toggleRole() {
+      isSubscriber = !isSubscriber;
+      updateRoleLabel();
+      renderPrograms();
+    }
+
+    function updateRoleLabel() {
+      const el = document.getElementById('roleLabel');
+      if (!el) return;
+      if (isSubscriber) {
+        el.textContent = currentLang === 'uz' ? 'Obunachi (Test)' : currentLang === 'en' ? 'Subscriber (Test)' : 'Подписчик (Тест)';
+        el.className = 'text-coralDark font-bold';
+      } else {
+        el.textContent = currentLang === 'uz' ? 'Mehmon' : currentLang === 'en' ? 'Guest' : 'Гость';
+        el.className = 'text-mintDark font-bold';
+      }
+    }
+
+    function computeMacros(goal, age, height, weight) {
+      let bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+      let tdee = bmr * 1.38;
+      if (goal === 'lose') tdee *= 0.84;
+      if (goal === 'gain') tdee *= 1.12;
+
+      const kcal = Math.round(tdee / 10) * 10;
+      const p = Math.round(weight * 1.7);
+      const f = Math.round((kcal * 0.27) / 9);
+      const c = Math.max(80, Math.round((kcal - p * 4 - f * 9) / 4));
+      return { kcal, p, f, c };
+    }
+
+    function showStatusBanner(text, type) {
+      const banner = document.getElementById('aiStatusBanner');
+      if (!banner) return;
+      banner.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-300', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-300', 'bg-amber-50', 'text-amber-800', 'border-amber-300');
+      if (type === 'limit') {
+        banner.classList.add('bg-red-50', 'text-red-700', 'border-red-300');
+      } else if (type === 'ok') {
+        banner.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+      } else {
+        banner.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-300');
+      }
+      banner.textContent = text;
+    }
+
+    async function submitAIQuiz(event) {
+      event.preventDefault();
+      const goal = document.getElementById('goalInput').value;
+      const place = document.getElementById('placeInput').value;
+      const age = Number(document.getElementById('ageInput').value) || 29;
+      const height = Number(document.getElementById('heightInput').value) || 172;
+      const weight = Number(document.getElementById('weightInput').value) || 76;
+      const dish = document.getElementById('dishInput').value;
+      const workerUrl = document.getElementById('workerUrlInput').value.trim();
+
+      const calc = computeMacros(goal, age, height, weight);
+      document.getElementById('resKcal').textContent = `${calc.kcal.toLocaleString('ru-RU')} ккал`;
+      document.getElementById('resMacros').textContent = `${calc.p} / ${calc.f} / ${calc.c}`;
+
+      if (!workerUrl) {
+        showStatusBanner('Укажите URL вашего Cloudflare Worker для запроса к ИИ.', 'warn');
+        return;
+      }
+
+      const btn = document.getElementById('quizSubmitBtn');
+      btn.disabled = true;
+      showStatusBanner('Запрос к ИИ...', 'warn');
+
+      try {
+        const res = await fetch(workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lang: currentLang,
+            goal,
+            place,
+            problem_areas: [...selectedProblemAreas],
+            kcal: calc.kcal,
+            macros: { p: calc.p, f: calc.f, c: calc.c },
+            dish
+          })
+        });
+
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+
+        if (res.status === 429 || data.error === 'limit_exhausted') {
+          showStatusBanner('Лимит исчерпан', 'limit');
+          document.getElementById('resFoodText').textContent = 'Лимит исчерпан';
+          document.getElementById('aiExerciseSummary').textContent = 'Лимит исчерпан';
+          return;
+        }
+
+        if (!res.ok) {
+          showStatusBanner(`Ошибка запроса ИИ (${res.status})`, 'warn');
+          return;
+        }
+
+        if (data.warmup && data.main && data.cooldown) {
+          VIDEO_CONFIG['ai-starter'].stages = [
+            { name: '1. Разминка', ex: data.warmup.ex || '', tip: data.warmup.tip || '' },
+            { name: '2. Основной блок', ex: data.main.ex || '', tip: data.main.tip || '' },
+            { name: '3. Заминка', ex: data.cooldown.ex || '', tip: data.cooldown.tip || '' }
+          ];
+          document.getElementById('aiExerciseSummary').textContent =
+            `Этапы ИИ — Разминка: ${data.warmup.ex || ''} | Основной: ${data.main.ex || ''} | Заминка: ${data.cooldown.ex || ''}`;
+        }
+
+        if (data.nutrition_tip) {
+          document.getElementById('resFoodText').textContent = data.nutrition_tip;
+        }
+
+        showStatusBanner('План обновлён ИИ', 'ok');
+        renderPrograms();
+      } catch {
+        showStatusBanner('Ошибка соединения с ИИ', 'warn');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderPrograms() {
+      const grid = document.getElementById('programsGrid');
+      if (!grid) return;
+
+      const items = [
+        { key: 'ai-starter', tag: '0 СУМ • БЕСПЛАТНО', badgeClass: 'bg-mint/15 text-mintDark', free: true },
+        { key: 'home-burn', tag: '0 СУМ • БЕСПЛАТНО', badgeClass: 'bg-mint/15 text-mintDark', free: true },
+        { key: 'park-walk', tag: isSubscriber ? 'ПОДПИСКА • ОТКРЫТО' : 'ДЕМО 15 СЕК / 200K', badgeClass: isSubscriber ? 'bg-mint/15 text-mintDark' : 'bg-coral/15 text-coralDark', free: false },
+        { key: 'gentle-core', tag: isSubscriber ? 'ПОДПИСКА • ОТКРЫТО' : 'ДЕМО 15 СЕК / 200K', badgeClass: isSubscriber ? 'bg-mint/15 text-mintDark' : 'bg-coral/15 text-coralDark', free: false }
+      ];
+
+      grid.innerHTML = items.map((item) => {
+        const w = VIDEO_CONFIG[item.key];
+        const title = w.title[currentLang] || w.title.ru;
+        const firstStage = w.stages[0].ex;
+        const btnText = (item.free || isSubscriber)
+          ? (currentLang === 'uz' ? 'Mashgʻulotni ochish' : currentLang === 'en' ? 'Start Workout' : 'Открыть тренировку')
+          : (currentLang === 'uz' ? '15 soniya demo' : currentLang === 'en' ? '15s Demo Preview' : 'Демо 15 сек');
+
+        return `
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between shadow-xs">
+            <div class="space-y-2.5">
+              <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full ${item.badgeClass}">${item.tag}</span>
+              <h3 class="font-bold text-base text-graphite leading-snug">${title}</h3>
+              <p class="text-xs text-slate-500 leading-relaxed">${firstStage}</p>
+            </div>
+            <button type="button" onclick="openWorkoutPlayer('${item.key}')"
+              class="mt-5 w-full py-2.5 px-4 rounded-xl bg-graphite hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+              ${btnText}
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openWorkoutPlayer(key) {
+      const cfg = VIDEO_CONFIG[key] || VIDEO_CONFIG['ai-starter'];
+      activeWorkoutKey = key;
+      activeStageIdx = 0;
+      stageSeconds = 0;
+      isPaused = false;
+      isDemoMode = !cfg.free && !isSubscriber;
+      demoSecondsLeft = 15;
+
+      document.getElementById('playerTitle').textContent = cfg.title[currentLang] || cfg.title.ru;
+      const badge = document.getElementById('playerBadge');
+      if (cfg.free) {
+        badge.textContent = '0 СУМ • БЕСПЛАТНО';
+        badge.className = 'text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-mint/15 text-mintDark';
+      } else if (isSubscriber) {
+        badge.textContent = 'ПОДПИСКА • БЕЗЛИМИТ';
+        badge.className = 'text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-mint/15 text-mintDark';
+      } else {
+        badge.textContent = 'ДЕМО-РЕЖИМ (15 СЕК)';
+        badge.className = 'text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-coral/15 text-coralDark';
+      }
+
+      document.getElementById('demoPaywallBox').classList.add('hidden');
+      document.getElementById('playerModal').classList.remove('hidden');
+
+      syncStageView();
+      clearInterval(playerInterval);
+      playerInterval = setInterval(tickPlayer, 1000);
+    }
+
+    function syncStageView() {
+      const cfg = VIDEO_CONFIG[activeWorkoutKey] || VIDEO_CONFIG['ai-starter'];
+      const st = cfg.stages[activeStageIdx] || cfg.stages[0];
+      document.getElementById('stageName').textContent = st.name;
+      document.getElementById('exerciseName').textContent = st.ex;
+      document.getElementById('exerciseTip').textContent = st.tip;
+      updateTimerText();
+    }
+
+    function updateTimerText() {
+      const mins = String(Math.floor(stageSeconds / 60)).padStart(2, '0');
+      const secs = String(stageSeconds % 60).padStart(2, '0');
+      document.getElementById('stageTimer').textContent = `${mins}:${secs}`;
+      document.getElementById('demoCounter').textContent = isDemoMode ? `Демо: ${demoSecondsLeft} сек` : '';
+    }
+
+    function tickPlayer() {
+      if (isPaused) return;
+      stageSeconds += 1;
+      if (isDemoMode) {
+        demoSecondsLeft -= 1;
+        if (demoSecondsLeft <= 0) {
+          demoSecondsLeft = 0;
+          isPaused = true;
+          document.getElementById('demoPaywallBox').classList.remove('hidden');
+        }
+      }
+      updateTimerText();
+    }
+
+    function toggleTimer() {
+      if (isDemoMode && demoSecondsLeft <= 0) {
+        openPaymentModal();
+        return;
+      }
+      isPaused = !isPaused;
+    }
+
+    function selectStage(idx) {
+      activeStageIdx = idx;
+      stageSeconds = 0;
+      syncStageView();
+    }
+
+    function nextStage() {
+      const cfg = VIDEO_CONFIG[activeWorkoutKey] || VIDEO_CONFIG['ai-starter'];
+      activeStageIdx = (activeStageIdx + 1) % cfg.stages.length;
+      stageSeconds = 0;
+      syncStageView();
+    }
+
+    function closePlayerModal() {
+      clearInterval(playerInterval);
+      document.getElementById('playerModal').classList.add('hidden');
+    }
+
+    function openPaymentModal() {
+      const randomNum = Math.floor(100 + Math.random() * 899);
+      document.getElementById('orderCode').textContent = `SF-2026-${randomNum}`;
+      document.getElementById('paymentModal').classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.add('hidden');
+    }
+
+    function selectProvider(provider) {
+      selectedProvider = provider;
+      document.querySelectorAll('.prov-btn').forEach((btn) => {
+        const active = btn.dataset.provider === provider;
+        btn.className = active
+          ? 'prov-btn py-2 rounded-lg bg-graphite text-white cursor-pointer'
+          : 'prov-btn py-2 rounded-lg text-slate-600 hover:text-graphite cursor-pointer';
+      });
+      document.getElementById('qrProviderNote').innerHTML =
+        `Сканируйте QR в <strong class="text-graphite">${provider}</strong> • Сумма: <strong class="text-graphite">200 000 сум</strong>`;
+    }
+
+    function sendReceiptToTelegram() {
+      const orderId = document.getElementById('orderCode').textContent;
+      const contact = document.getElementById('buyerContact').value.trim() || 'не указан';
+      const text = encodeURIComponent(
+        `Здравствуйте! Оплатил(а) подписку SmartFit UZ (200 000 сум) через ${selectedProvider}.
+ID заказа: ${orderId}
+Мой контакт / @ник: ${contact}`
+      );
+      window.open(`https://t.me/smartfit_uz?text=${text}`, '_blank', 'noopener');
+    }
+
+    syncBodyDiagramUI();
+    renderPrograms();
+  </script>
+</body>
+</html>
